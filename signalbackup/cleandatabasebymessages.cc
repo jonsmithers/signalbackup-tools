@@ -459,10 +459,13 @@ void SignalBackup::cleanDatabaseByMessages()
   else
     d_database.exec("DELETE FROM group_receipts WHERE address NOT IN (SELECT DISTINCT _id FROM recipient)");
 
-  Logger::message("  Deleting drafts from deleted threads...");
-  d_database.exec("DELETE FROM drafts WHERE "s +
-                  (d_database.containsTable("sms") ? "thread_id NOT IN (SELECT DISTINCT thread_id FROM sms) AND " : "")
-                  + "thread_id NOT IN (SELECT DISTINCT thread_id FROM " + d_mms_table + ")");
+  if (d_database.containsTable("drafts"))
+  {
+    Logger::message("  Deleting drafts from deleted threads...");
+    d_database.exec("DELETE FROM drafts WHERE "s +
+                    (d_database.containsTable("sms") ? "thread_id NOT IN (SELECT DISTINCT thread_id FROM sms) AND " : "")
+                    + "thread_id NOT IN (SELECT DISTINCT thread_id FROM " + d_mms_table + ")");
+  }
 
   if (d_database.containsTable("remapped_recipients"))
   {

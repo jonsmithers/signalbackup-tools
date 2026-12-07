@@ -134,7 +134,8 @@ bool SignalBackup::importThread(SignalBackup *source, long long int thread)
   else // new database version
   {
     // get targetthread from source thread id (source.thread_id->source.recipient_id->source.recipient.phone/group_id->target.thread_id
-    if (source->d_database.tableContainsColumn("recipient", source->d_recipient_aci, source->d_recipient_e164,
+    if (source->d_database.containsTable("distribution_list") &&
+        source->d_database.tableContainsColumn("recipient", source->d_recipient_aci, source->d_recipient_e164,
                                                "group_id", "distribution_list_id",  source->d_recipient_storage_service))
       source->d_database.exec("SELECT "
                               "IFNULL(" + source->d_recipient_aci + ", '') AS uuid, "
@@ -190,7 +191,8 @@ bool SignalBackup::importThread(SignalBackup *source, long long int thread)
       Logger::message("Trying to match source recipient: {\"", rec_id.uuid, "\", \"", rec_id.phone, "\", \"", rec_id.group_id, "\"}");
 
 
-    if (d_database.tableContainsColumn("recipient", "distribution_list_id"))
+    if (d_database.containsTable("distribution_list") &&
+        d_database.tableContainsColumn("recipient", "distribution_list_id"))
     {
       long long int distribution_list_id = d_database.getSingleResultAs<long long int>("SELECT _id FROM distribution_list WHERE distribution_id = ?",
                                                                                        rec_id.distribution_id, -1);
@@ -590,7 +592,8 @@ table|sender_keys|sender_keys|71|CREATE TABLE sender_keys (_id INTEGER PRIMARY K
     if (d_databaseversion >= 24)
     {
       //d_database.exec("SELECT _id, COALESCE(uuid,phone,group_id) AS identifier FROM recipient", &results);
-      if (d_database.tableContainsColumn("recipient", "distribution_list_id", d_recipient_storage_service))
+      if (d_database.containsTable("distribution_list") &&
+          d_database.tableContainsColumn("recipient", "distribution_list_id", d_recipient_storage_service))
         d_database.exec("SELECT recipient._id, "
                         "IFNULL(" + d_recipient_aci + ", '') AS uuid, "
                         "IFNULL(" + d_recipient_e164 + ", '') AS phone, "
@@ -635,7 +638,8 @@ table|sender_keys|sender_keys|71|CREATE TABLE sender_keys (_id INTEGER PRIMARY K
     {
       // get the unique features of existing recipients
       SqliteDB::QueryResults existing_rec;
-      if (d_database.tableContainsColumn("recipient", "distribution_list_id") &&
+      if (d_database.containsTable("distribution_list") &&
+          d_database.tableContainsColumn("recipient", "distribution_list_id") &&
           d_database.tableContainsColumn("recipient", d_recipient_storage_service))
         d_database.exec("SELECT recipient._id, "
                         "IFNULL(" + d_recipient_aci + ", '') AS uuid, "
@@ -661,7 +665,8 @@ table|sender_keys|sender_keys|71|CREATE TABLE sender_keys (_id INTEGER PRIMARY K
         RecipientIdentification rec_id = {existing_rec(i, "uuid"), existing_rec(i, "phone"), existing_rec(i, "group_id"),
                                           existing_rec(i, "distribution_id"), existing_rec(i, "storage_service")};
 
-        if (source->d_database.tableContainsColumn("recipient", "distribution_list_id"))
+        if (source->d_database.containsTable("distribution_list") &&
+            source->d_database.tableContainsColumn("recipient", "distribution_list_id"))
         {
           long long int distribution_list_id = source->d_database.getSingleResultAs<long long int>("SELECT _id FROM distribution_list WHERE distribution_id = ?",
                                                                                                    rec_id.distribution_id, -1);
@@ -719,7 +724,8 @@ table|sender_keys|sender_keys|71|CREATE TABLE sender_keys (_id INTEGER PRIMARY K
     else
     {
       // get all phonenums/groups_ids for all in identities
-      if (d_database.tableContainsColumn("recipient", "distribution_list_id",  source->d_recipient_storage_service))
+      if (d_database.containsTable("distribution_list") &&
+          d_database.tableContainsColumn("recipient", "distribution_list_id",  source->d_recipient_storage_service))
         d_database.exec("SELECT "
                         "IFNULL(" + d_recipient_aci + ", '') AS uuid, "
                         "IFNULL(" + d_recipient_e164 + ", '') AS phone, "
@@ -743,7 +749,8 @@ table|sender_keys|sender_keys|71|CREATE TABLE sender_keys (_id INTEGER PRIMARY K
         RecipientIdentification rec_id = {results(i, "uuid"), results(i, "phone"), results(i, "group_id"), results(i, "distribution_id"), results(i, "storage_service")};
         // source->d_database.exec("DELETE FROM identities WHERE address IN (SELECT _id FROM recipient WHERE COALESCE(uuid,phone,group_id) = '" + results.getValueAs<std::string>(i, 0) + "')");
 
-        if (source->d_database.tableContainsColumn("recipient", "distribution_list_id"))
+        if (source->d_database.containsTable("distribution_list") &&
+            source->d_database.tableContainsColumn("recipient", "distribution_list_id"))
         {
           long long int distribution_list_id = source->d_database.getSingleResultAs<long long int>("SELECT _id FROM distribution_list WHERE distribution_id = ?",
                                                                                                    rec_id.distribution_id, -1);
@@ -776,7 +783,8 @@ table|sender_keys|sender_keys|71|CREATE TABLE sender_keys (_id INTEGER PRIMARY K
     else
     {
       //d_database.exec("SELECT _id,COALESCE(uuid,phone,group_id) AS ident FROM recipient", &results);
-      if (d_database.tableContainsColumn("recipient", "distribution_list_id", d_recipient_storage_service))
+      if (d_database.containsTable("distribution_list") &&
+          d_database.tableContainsColumn("recipient", "distribution_list_id", d_recipient_storage_service))
         d_database.exec("SELECT recipient._id, "
                         "IFNULL(" + d_recipient_aci + ", '') AS uuid, "
                         "IFNULL(" + d_recipient_e164 + ", '') AS phone, "
@@ -814,7 +822,8 @@ table|sender_keys|sender_keys|71|CREATE TABLE sender_keys (_id INTEGER PRIMARY K
 
         // now drop the already present recipient from source.
         // source->d_database.exec("DELETE FROM recipient WHERE COALESCE(uuid,phone,group_id) = '" + results.getValueAs<std::string>(i, "ident") + "'");
-        if (d_database.tableContainsColumn("recipient", "distribution_list_id"))
+        if (source->d_database.containsTable("distribution_list") &&
+            source->d_database.tableContainsColumn("recipient", "distribution_list_id"))
         {
           long long int distribution_list_id = source->d_database.getSingleResultAs<long long int>("SELECT _id FROM distribution_list WHERE distribution_id = ?",
                                                                                                    rec_id.distribution_id, -1);
